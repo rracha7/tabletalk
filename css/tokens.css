@@ -1,0 +1,70 @@
+/* Design tokens — sampled from the Lorella Cafe Figma screens */
+:root {
+  /* brand */
+  --maroon: #861a2d;
+  --maroon-700: #6f1323;
+  --maroon-900: #4a0c17;
+  --maroon-ink: #9b1b2a;          /* section titles: "Starter Specials" */
+  --blush: #fdecee;               /* table badge, Serves chip on detail, Menu button */
+  --blush-line: #f3c9cf;
+  --cream: #fff8ec;               /* checkout + note sheet */
+  --cream-line: #f6e6c8;
+  --butter: #fdf0d2;              /* Customization chip */
+
+  /* neutrals */
+  --ink: #1d1d1f;
+  --ink-2: #3a3a3c;
+  --ink-3: #5c5c60;
+  --mute: #9b9ba0;
+  --line: #e7e7ea;
+  --chip: #ebebed;
+  --paper: #ffffff;
+  --stripe: #f7f7f8;
+
+  /* food indicators */
+  --veg: #3aa757;
+  --nonveg: #a3202f;
+
+  /* type */
+  --font-ui: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Plus Jakarta Sans", "Poppins", system-ui, sans-serif;
+  --font-serif: "Merriweather", Georgia, serif;
+  --font-poster: "Anton", "Impact", sans-serif;
+  /* product name / description / price, everywhere a dish is shown */
+  --font-product: "Google Sans", var(--font-ui);
+  --prod-title: #424242;
+  --prod-desc: #83888f;
+  --prod-price: #1c1c1c;
+
+  /* scale (mobile, 375 base) */
+  --fs-10: 0.625rem;
+  --fs-12: 0.75rem;
+  --fs-13: 0.8125rem;
+  --fs-14: 0.875rem;
+  --fs-15: 0.9375rem;
+  --fs-16: 1rem;
+  --fs-18: 1.125rem;
+  --fs-20: 1.25rem;
+  --fs-22: 1.375rem;
+  --fs-26: 1.625rem;
+
+  /* geometry */
+  --gutter: 16px;
+  --r-xs: 4px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+  --shadow-card: 0 1px 2px rgba(29, 29, 31, 0.06), 0 6px 18px -10px rgba(74, 12, 23, 0.25);
+  --shadow-sheet: 0 -12px 40px -12px rgba(29, 29, 31, 0.28);
+  --press: 0 3px 0 0 var(--ink-2);         /* Proceed / Save buttons: hard bottom edge */
+  --press-maroon: 2px 3px 0 0 var(--maroon-700);
+
+  --app-max: 402px; /* the Figma frame width */
+  --cartbar-h: 64px;
+  --safe-b: env(safe-area-inset-bottom, 0px);
+  --safe-t: env(safe-area-inset-top, 0px);
+
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
