@@ -41,6 +41,13 @@ export const icons = {
 };
 
 /** Veg / non-veg indicator square used across cards and detail. */
+/** A dish's food-type mark: the yellow egg mark when it contains egg (item.egg), otherwise veg / non-veg. */
+export function itemMark(item, size = "md") {
+  return item.egg
+    ? raw(`<span class="vm vm--egg vm--${size}" role="img" aria-label="Contains egg"><i></i></span>`)
+    : vegMark(item.veg, size);
+}
+
 export function vegMark(isVeg, size = "md") {
   return raw(isVeg
     ? `<span class="vm vm--veg vm--${size}" role="img" aria-label="Vegetarian"><i></i></span>`

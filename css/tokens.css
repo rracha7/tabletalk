@@ -68,3 +68,7 @@
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
+/* Phones fill the whole screen. The 402px Figma frame is only a cap for tablets and desktop:
+   on phones wider than 402px (most Androids are 412px, big iPhones 430-440px) it left a strip
+   of background down both edges. */
+@media (max-width: 500px) { :root { --app-max: 100vw; } }

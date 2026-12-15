@@ -40,6 +40,7 @@ function quoteLines(lines) {
   const subtotal = lines.reduce((sum, l) => {
     const item = items.find((i) => i.id === l.itemId);
     if (!item) throw new ApiError("An item in your order is no longer available.", { status: 409, code: "item_unavailable" });
+    if (item.outOfStock) throw new ApiError(`${item.name} is out of stock right now.`, { status: 409, code: "item_unavailable" });
     return sum + item.price * l.qty;
   }, 0);
   // Mock tax rule only (5% GST on restaurant food). The real figure must come from the backend.

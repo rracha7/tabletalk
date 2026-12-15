@@ -1,0 +1,11 @@
+.hero { position: relative; aspect-ratio: 402 / 347; border-radius: 0 0 10px 10px; color: #fff; overflow: hidden; background: var(--maroon); padding: calc(var(--safe-t) + 18px) var(--gutter) 0; }
+.hero__slides, .hero__img { position: absolute; inset: 0; }
+.hero__img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; opacity: 0; transition: opacity 1s ease; }
+.hero__img.is-on { opacity: 1; }
+.hero__vid { object-position: center; background: #12304f; pointer-events: none; }
+/* While the video slide shows, a soft shade at the top keeps the white greeting readable over bright frames. */
+.hero__slides::after { content: ""; position: absolute; inset: 0 0 auto; height: 48%; pointer-events: none; opacity: 0; transition: opacity 1s ease;
+  background: linear-gradient(180deg, rgba(8,14,30,.42) 0%, rgba(8,14,30,.18) 55%, rgba(8,14,30,0) 100%); }
+.hero__slides:has(.hero__vid.is-on)::after { opacity: 1; }
+.hero__top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.hero__name { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-16); line-height: 1.35; }

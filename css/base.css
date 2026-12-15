@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; touch-action: pan-x pan-y; } /* scroll only: no pinch or double-tap zoom */
 html, body { margin: 0; padding: 0; }
 body {
   font-family: var(--font-ui);
@@ -31,7 +31,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
   background: var(--paper);
   overflow-x: clip;
 }
-@media (min-width: 403px) {
+@media (min-width: 501px) {
   .app { box-shadow: 0 0 0 1px rgba(0,0,0,.04), 0 30px 80px -30px rgba(74, 12, 23, .35); }
 }
 
@@ -46,4 +46,18 @@ body.is-locked { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+}
+
+/* Copy deterrents (not a screenshot block, which websites can't do): no text selection,
+   no long-press "Save image" menu, no dragging photos out. Text boxes stay usable. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+img { -webkit-user-drag: none; user-drag: none; -webkit-touch-callout: none; }
+input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+
+/* Home: the strip behind the iPhone status bar takes the banner's top maroon (class set by
+   home.js). Only the status-bar area is maroon; the rest of the page background stays beige. */
+@media (max-width: 500px) {
+  html.top-home, html.top-home body {
+    background: linear-gradient(#efe9e4, #efe9e4) 0 env(safe-area-inset-top, 0px) / 100% 100% no-repeat, #841929;
+  }
 }

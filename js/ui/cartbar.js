@@ -1,6 +1,7 @@
 import { html, money, plural } from "../lib/dom.js";
 import { icons } from "../lib/icons.js";
 import { getState, cartCount } from "../store.js";
+import { config } from "../config.js";
 
 let host;
 function ensureHost() {
@@ -16,7 +17,7 @@ const ACTIVE_WINDOW_MS = 3 * 60 * 60 * 1000;
 /** Bottom dock: "View order" bar, or a track-order pill after ordering. */
 export function renderCartBar({ visible, menu }) {
   const h = ensureHost();
-  if (!visible || !menu) { h.innerHTML = ""; h.hidden = true; document.body.classList.remove("has-dock"); return; }
+  if (!visible || !menu || config.viewOnly) { h.innerHTML = ""; h.hidden = true; document.body.classList.remove("has-dock"); return; }
   const s = getState();
   const count = cartCount();
   const total = Object.entries(s.cart).reduce((sum, [id, q]) => sum + (menu.byId.get(id)?.price || 0) * q, 0);

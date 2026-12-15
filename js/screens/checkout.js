@@ -1,10 +1,11 @@
 import { html, el, money, plural } from "../lib/dom.js";
-import { icons, vegMark } from "../lib/icons.js";
+import { icons, vegMark, itemMark } from "../lib/icons.js";
 import { getState, setState, subscribe, cartLines, cartCount, clearCart } from "../store.js";
 import { orders, ApiError } from "../services/index.js";
 import { addControl, circleBtn, emptyState } from "../ui/components.js";
 import { openSheet, toast } from "../ui/overlays.js";
 import { navigate } from "../router.js";
+import { config } from "../config.js";
 
 const NOTE_MAX = 100;
 
@@ -71,9 +72,9 @@ export function render({ menu, state }) {
         <p class="ck__sub">${plural(cartCount(), "item")}</p>
         <ul class="ck__lines">
           ${lines.map(({ item, qty }) => html`<li class="ck__line">
-            <a href="#/i/${item.id}" class="ck__thumb"><img src="${item.image}" alt="" width="72" height="72" loading="lazy" /></a>
+            ${config.dishPages ? html`<a href="#/i/${item.id}" class="ck__thumb"><img src="${item.image}" alt="" width="72" height="72" loading="lazy" /></a>` : html`<span class="ck__thumb"><img src="${item.image}" alt="" width="72" height="72" loading="lazy" /></span>`}
             <div class="ck__info">
-              <p class="ck__name">${vegMark(item.veg, "xs")} ${item.name}</p>
+              <p class="ck__name">${itemMark(item, "xs")} ${item.name}</p>
               <p class="ck__price">${money(item.price * qty)}${qty > 1 ? html` <span>(${money(item.price)} each)</span>` : ""}</p>
             </div>
             ${addControl(item, { size: "ck" })}

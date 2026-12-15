@@ -35,7 +35,14 @@
   position: absolute; z-index: 1; top: calc(var(--safe-t) + 26px); left: 0; right: 0;
   display: flex; flex-direction: column; align-items: center; color: #f8f1df; text-shadow: 0 1px 12px rgba(0,0,0,.28);
 }
-.auth__spark { width: 20px; height: 20px; filter: drop-shadow(0 1px 6px rgba(0,0,0,.28)); }
+/* TableTalk spark: the brand PNG used as a mask, so it takes the cream text colour.
+   The mask sits on ::before so the shadow on the outer box isn't masked away with it. */
+.auth__spark { display: block; width: 20px; height: 20px; filter: drop-shadow(0 1px 6px rgba(0,0,0,.28)); }
+.auth__spark::before {
+  content: ""; display: block; width: 100%; height: 100%; background: currentColor;
+  -webkit-mask: url("../assets/img/brand/tabletalk-spark.png") center / contain no-repeat;
+          mask: url("../assets/img/brand/tabletalk-spark.png") center / contain no-repeat;
+}
 .auth__powered { margin-top: 17px; font-family: "Poppins", var(--font-ui); font-size: 11px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
 .auth__word { margin-top: 2px; font-family: "Fraunces", var(--font-serif); font-weight: 900; font-variation-settings: "opsz" 24; font-size: 35px; line-height: 1.12; letter-spacing: -.01em; }
 /* Same shine as the Bestseller badge (3s, glide then rest), but clipped to the letters so no box shows over the video.
@@ -144,6 +151,11 @@
 .hero__slides, .hero__img { position: absolute; inset: 0; }
 .hero__img { width: 100%; height: 100%; object-fit: cover; object-position: center bottom; opacity: 0; transition: opacity 1s ease; }
 .hero__img.is-on { opacity: 1; }
+.hero__vid { object-position: center; background: #12304f; pointer-events: none; }
+/* While the video slide shows, a soft shade at the top keeps the white greeting readable over bright frames. */
+.hero__slides::after { content: ""; position: absolute; inset: 0 0 auto; height: 48%; pointer-events: none; opacity: 0; transition: opacity 1s ease;
+  background: linear-gradient(180deg, rgba(8,14,30,.42) 0%, rgba(8,14,30,.18) 55%, rgba(8,14,30,0) 100%); }
+.hero__slides:has(.hero__vid.is-on)::after { opacity: 1; }
 .hero__top { position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .hero__name { font-family: var(--font-head); font-weight: 700; font-size: var(--fs-16); line-height: 1.35; }
 .hero__welcome { font-size: var(--fs-14); font-weight: 400; opacity: .95; }
@@ -154,6 +166,55 @@
 .tbadge .ic--table { display: block; flex: none; }
 .tbadge b { font-family: var(--font-serif); font-weight: 700; font-size: var(--fs-15); line-height: 1; }
 .hero .sbar { position: relative; margin-top: 18px; }
+/* 14 Dec 2026: search bar and table badge share one row near the top (welcome line kept for screen readers only). */
+.hero__bar { position: relative; display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.hero .sbar { flex: 1 1 0; min-width: 0; margin-top: 0; }
+.hero .tbadge { flex: none; flex-direction: row; gap: 8px; width: auto; height: 46px; padding: 0 18px 0 16px; border-radius: var(--r-pill); }
+.hero .tbadge b { font-family: var(--font-ui); font-weight: 600; font-size: 18px; }
+.hero .vegtog { background: transparent; border: 0; box-shadow: none; border-left: 1px solid rgba(255,255,255,.4); border-radius: 0; height: 24px; padding: 0 8px 0 12px; }
+/* Room for the rotating hint now that the bar shares its row: tighter spacing, and a long hint trims itself
+   ("Search “Club sandw…”") instead of the whole hint disappearing. */
+.hero__bar { gap: 6px; }
+.hero .sbar { gap: 6px; padding: 0 4px 0 11px; }
+.hero .sbar__field { gap: 6px; }
+.hero .sbar__field svg { width: 18px; height: 18px; flex: none; }
+.hero .sbar__ph { display: flex; min-width: 0; font-size: 13.5px; }
+.hero .sbar__ph [data-hint] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hero .vegtog { gap: 4px; padding: 0 6px 0 8px; }
+.hero .vegtog__l { font-size: 12px; }
+.hero .tbadge { gap: 6px; padding: 0 12px 0 10px; }
+.hero .tbadge .ic--table { width: 20px; height: 20px; }
+.hero__welcome { font-family: "Figtree", var(--font-head); font-weight: 800; font-size: 17px; letter-spacing: -.01em; line-height: 1.2; opacity: 1; } /* Swish-style wordmark look */
+.hero__welcome { position: relative; text-shadow: 0 1px 3px rgba(0,0,0,.25); }
+.hero__welcome + .hero__bar { margin-top: 12px; }
+.hero .sbar { /* liquid glass over the banner, 14 Dec 2026 */
+  isolation: isolate; overflow: hidden;
+  background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.12) 100%);
+  border: 1px solid rgba(255,255,255,.38);
+  -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(.82); backdrop-filter: blur(14px) saturate(170%) brightness(.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(255,255,255,.12), 0 8px 24px -12px rgba(0,0,0,.45);
+}
+.hero .sbar::before { /* soft specular sheen along the top edge */
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(120% 90% at 30% -40%, rgba(255,255,255,.42), rgba(255,255,255,0) 60%);
+}
+.hero .sbar__field { color: #fff; }
+.hero .sbar__ph { color: rgba(255,255,255,.9); text-shadow: 0 1px 2px rgba(0,0,0,.25); }
+.hero .vegtog__l { color: rgba(255,255,255,.88); }
+.hero .vegtog__track { background: rgba(255,255,255,.35); }
+.hero .vegtog.is-on .vegtog__l { color: #b6f2c6; }
+.hero .vegtog.is-on .vegtog__track { background: rgba(182,242,198,.55); }
+.hero .sbar:focus-within { border-color: rgba(255,255,255,.6); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 0 0 3px rgba(255,255,255,.18); }
+.hero .tbadge { /* liquid glass, matching the search bar */
+  position: relative; isolation: isolate; overflow: hidden; color: #fff;
+  background: linear-gradient(180deg, rgba(255,255,255,.26) 0%, rgba(255,255,255,.12) 100%);
+  border: 1px solid rgba(255,255,255,.38);
+  -webkit-backdrop-filter: blur(14px) saturate(170%) brightness(.82); backdrop-filter: blur(14px) saturate(170%) brightness(.82);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 1px rgba(255,255,255,.12), 0 8px 24px -12px rgba(0,0,0,.45);
+}
+.hero .tbadge::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; border-radius: inherit;
+  background: radial-gradient(140% 90% at 30% -40%, rgba(255,255,255,.42), rgba(255,255,255,0) 60%); }
+.hero .tbadge b { text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 
 .cats {
   /* 4.5 columns visible at any phone width: 4 full ones plus half of the next, hinting at the swipe.
@@ -170,6 +231,18 @@
 .cats__img { position: relative; width: 100%; aspect-ratio: 88 / 65; }
 .cats__img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; transition: transform .25s var(--ease-out); }
 .cats__i:active .cats__img img { transform: scale(.94); }
+/* "Back soon" tag: a tilted paper label across the icon; the name turns grey. */
+.cats__soon {
+  position: absolute; left: 50%; top: 50%; z-index: 1; transform: translate(-50%, -50%) rotate(-5deg);
+  padding: .27em .62em; border-radius: 3px; white-space: nowrap; pointer-events: none;
+  font-family: "Poppins", var(--font-ui); font-size: clamp(7px, 12.5cqw, 11px); font-weight: 500; line-height: 1.2; color: #86868b;
+  background: linear-gradient(170deg, #fdfdfd 0%, #ececee 55%, #d9d9dc 100%);
+  box-shadow: 0 2px 5px -1px rgba(29,29,31,.28), 0 0 0 .5px rgba(29,29,31,.08);
+}
+.cats__i--soon .cats__img { container-type: inline-size; } /* label scales with the icon */
+.cats__i--soon .cats__n { color: #8d8d93; }
+.cats__i--soon { cursor: default; }
+.cats__i--soon:active .cats__img img { transform: none; }
 /* Two-word names break onto two lines as in the design; a single long word never breaks. */
 .cats__n { font-family: "Google Sans", var(--font-ui); font-size: clamp(11px, 3vw, 12.5px); line-height: 1.15; color: #555; text-align: center; font-weight: 400; letter-spacing: 0; max-width: 56px; min-width: min-content; }
 
@@ -181,9 +254,18 @@
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 10V6.5C3.5 6.5 3.5 1 7 1s3.5 5.5 7 5.5S17.5 1 21 1s3.5 5.5 7 5.5V10z' fill='%23FFF8EE'/%3E%3C/svg%3E") left bottom / 28px 10px repeat-x;
 }
 .hsec--cream + .hsec { margin-top: 8px; }
-/* Deeper variant: a richer beige at the top edge that eases back into the regular cream. */
-.hsec--deep { background: linear-gradient(180deg, #fcecd6 0%, #fdf1e1 22%, #fff8ee 48%, #fff8ee 58%, #fffaf3 78%, #fffdfa 90%, #fff 100%); }
-.hsec--deep::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 10V6.5C3.5 6.5 3.5 1 7 1s3.5 5.5 7 5.5S17.5 1 21 1s3.5 5.5 7 5.5V10z' fill='%23FCECD6'/%3E%3C/svg%3E"); }
+/* Beige variant (#f9f6e3) for Best Sellers and Chef's Special, easing into white at the bottom. */
+/* The fade finishes exactly at the bottom of the food photos. Photo bottom = 66px (padding + heading + gap)
+   + one square card, whose width follows the .rail column formula; .home is a size container so 100cqw = its width. */
+.home { container-type: inline-size; }
+.hsec--deep {
+  --fe: calc(66px + (100cqw - 3 * var(--gutter) - 12px) / 2.18); /* rail content box = 100cqw - 2 gutters */
+  background: linear-gradient(180deg, #f9f6e3 0%, #f9f6e3 48%, #fbf9ec 67%, #fdfcf6 83%, #fff 100%);
+  background: linear-gradient(180deg, #f9f6e3 0px, #f9f6e3 40px,
+    #f9f7e6 calc(40px + (var(--fe) - 40px) * .25), #fbf9ed calc(40px + (var(--fe) - 40px) * .5),
+    #fdfcf5 calc(40px + (var(--fe) - 40px) * .75), #fff var(--fe));
+}
+.hsec--deep::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='10' viewBox='0 0 28 10'%3E%3Cpath d='M0 10V6.5C3.5 6.5 3.5 1 7 1s3.5 5.5 7 5.5S17.5 1 21 1s3.5 5.5 7 5.5V10z' fill='%23F9F6E3'/%3E%3C/svg%3E"); }
 /* Animated sections: the wavy top edge flows left to right, one wave every 3.2s. */
 .hsec--live::before { animation: wave-flow 3.2s linear infinite; }
 @keyframes wave-flow { from { background-position-x: 0; } to { background-position-x: 28px; } }
@@ -194,35 +276,130 @@
 .promo img { width: 100%; height: auto; }
 
 /* ================= Category ================= */
-.chero { position: relative; overflow: hidden; }
+.chero { position: relative; overflow: hidden; background: #fff; }
+/* Media layer: pushed down by --py so the banner rises at half the scroll speed (parallax). */
+.chero__m { position: relative; height: 100%; transform: translate3d(0, var(--py, 0px), 0); will-change: transform; }
+.chero__s { position: relative; z-index: 1; opacity: calc(1 - var(--fade, 0)); transform: scale(var(--sc, 1)); transform-origin: 50% 0; will-change: transform, opacity; }
+/* Pre-blurred copy sits under the sharp art; scaled up so the blur never shows soft edges. */
+.chero .chero__b { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-pos, 50% 50%); filter: blur(18px) saturate(1.15); transform: scale(1.12); }
 .chero--photo img { width: 100%; height: auto; display: block; }
-.chero--trim { aspect-ratio: 900 / 612; }
-.chero--fixed img { height: 100%; object-fit: cover; }
-.chero--trim img { height: 100%; object-fit: cover; object-position: top; }
+/* Every category banner shares the Rice Bowls shape (900 x 579, 251px tall on a 390px phone). */
+.chero--trim { aspect-ratio: 900 / 579; }
+.chero--fixed .chero__s { height: 100%; object-fit: cover; }
+/* Sandwiches: trim evenly top and bottom so the title clears the buttons and the caption clears the curved edge. */
+.chero--trim .chero__s { height: 100%; object-fit: cover; object-position: 50% 50%; }
 .chero--photo:not(.chero--trim):not(.chero--arc):not(.chero--dome)::after,
-.chero--gen::after { content: ""; position: absolute; left: -10%; right: -10%; bottom: -22px; height: 44px; background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
+.chero--gen::after { content: ""; position: absolute; z-index: 2; left: -10%; right: -10%; bottom: -22px; height: 44px; background: #fff; border-radius: 50% 50% 0 0 / 100% 100% 0 0; }
 /* Same curve as the Pizza & Pasta banner: a shallow circular arc, full width, 14 tall on a 403-wide frame */
-.chero--dome::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; aspect-ratio: 403 / 15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 403 15' preserveAspectRatio='none'%3E%3Cpath d='M0 14A1453.6 1453.6 0 0 1 403 14V15H0z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
-.chero .cbtn--hero { position: absolute; top: calc(var(--safe-t) + 4.6%); width: 8.2%; height: auto; aspect-ratio: 1; min-width: 36px; box-shadow: none; z-index: 2; }
-.cbtn--l { left: 3.9%; }
-.cbtn--r { right: 3.9%; }
-.chero--gen {
-  aspect-ratio: 900 / 690; display: flex; flex-direction: column; align-items: center;
+.chero--dome::after { content: ""; position: absolute; z-index: 2; left: 0; right: 0; bottom: -1px; aspect-ratio: 403 / 15; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 403 15' preserveAspectRatio='none'%3E%3Cpath d='M0 14A1453.6 1453.6 0 0 1 403 14V15H0z' fill='%23fff'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.chero--gen { aspect-ratio: 900 / 690; }
+.chero__art {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
   background: linear-gradient(180deg, #fbefd8 0 40%, var(--maroon) 44% 100%);
   padding-top: calc(var(--safe-t) + 9%);
 }
-.chero__t { font-family: var(--font-poster); font-weight: 400; text-transform: uppercase; color: var(--maroon); font-size: clamp(34px, 13vw, 60px); line-height: .95; letter-spacing: .01em; text-align: center; padding: 0 16%; }
+.chero__b.chero__art { filter: blur(18px) saturate(1.15); transform: scale(1.12); }
+.chero__t { font-family: var(--font-poster); font-weight: 400; text-transform: uppercase; color: var(--maroon); font-size: clamp(34px, 13vw, 60px); line-height: .95; letter-spacing: .01em; text-align: center; padding: 0 16%; margin: 0; }
 .chero__food { width: 36%; aspect-ratio: 1; height: auto; object-fit: contain; margin-top: 3%; padding: 5%; background: #fff; border-radius: 50%; border: 3px solid #f3c9cf; box-shadow: 0 0 0 6px rgba(255,255,255,.25), 0 18px 30px -10px rgba(40,4,10,.55); }
 .chero__tag { position: absolute; bottom: 9%; left: 0; right: 0; text-align: center; color: #f6e6c8; font-size: 11px; letter-spacing: .32em; text-transform: uppercase; }
+
+/* Sticky top bar. It overlays the hero (negative margin) and carries a mirror of the hero's
+   media layer, so while the hero passes under it the pixels match; once the hero is gone it
+   keeps the blurred banner as its background and shows the category name. */
+.cat { --cbar-h: calc(var(--safe-t) + 58px); }
+/* Short pages (e.g. Bagels, nothing listed yet): the dish area stretches so the Menu button and footer sit at the bottom of the screen, not mid-screen. */
+.cat { display: flex; flex-direction: column; }
+.cat > .grid { flex: 1 0 auto; align-content: start; }
+.cbar {
+  position: sticky; top: 0; z-index: 20; height: var(--cbar-h); margin-bottom: calc(-1 * var(--cbar-h));
+  display: flex; align-items: center; gap: 12px; padding: var(--safe-t) 3.9% 0;
+}
+.cbar__bg { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.cbar__bg .chero__m { height: var(--hero-h, 0px); transform: translate3d(0, var(--cy, 0px), 0); }
+.cbar__bg > .chero__m > img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--hero-pos, 50% 50%); }
+.cbar__bg > .chero__m > img.chero__b { position: absolute; inset: 0; filter: blur(18px) saturate(1.15); transform: scale(1.12); }
+/* Soft shade so the white title reads on light banners; arrives with the title. */
+.cbar__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(40,8,4,.26), rgba(40,8,4,0)); opacity: var(--t, 0); }
+.cbar.is-solid { box-shadow: 0 6px 16px -12px rgba(40,8,4,.45); }
+.cbar .cbtn--hero { position: relative; z-index: 1; width: clamp(36px, 8.2vw, 40px); height: auto; aspect-ratio: 1; box-shadow: none; }
+/* Back + search over the banner: see-through taupe glass with a white icon (reference look). */
+.cbar .cbtn--hero {
+  background: rgba(150, 137, 117, .8); color: #fff;
+  -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+.cbar .cbtn--hero svg { stroke-width: 2.4; }
+.cbar .cbtn--hero:active { background: rgba(128, 116, 98, .9); }
+.cbar__t {
+  position: relative; z-index: 1; flex: 1; min-width: 0; margin: 0;
+  font-family: var(--font-ui); font-weight: 600; font-size: 19px; line-height: 1.2; color: #fff;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 8px rgba(40,8,4,.35);
+  opacity: var(--t, 0); transform: translate3d(0, calc((1 - var(--t, 0)) * 12px), 0);
+}
+/* Category tabs and filters stay docked under the bar while the dishes scroll. */
+.cat__rail { position: sticky; top: var(--cbar-h); z-index: 15; background: #fff; }
+/* Category without a banner (noHero): the top bar starts solid with its title showing,
+   and the page content begins below it instead of under it. */
+.cat--plain .cbar {
+  margin-bottom: 0; --t: 1;
+  /* brand maroon on the left brightening to a light berry red on the right, with a soft sheen from the top */
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 65%),
+    linear-gradient(100deg, var(--maroon) 0%, #a52e42 45%, #c4505f 100%);
+}
+.cat--plain .cbar__t { opacity: 1; transform: none; }
+.cat--plain .cbar__bg::after { content: none; }
+/* compact filter row under the plain bar: 10px above and below the buttons */
+.cat--plain .vfilter, .cat--compact .vfilter { padding-top: 10px; padding-bottom: 10px; }
+
+/* Compositor-driven version (cat--sda, set when CSS scroll-driven animations are supported).
+   One shared range: from the hero's top until the content meets the bar (--span, measured
+   in JS on load/resize only). Keyframe distances use % of the hero's own height so nothing
+   here depends on per-frame script. */
+.cat--sda .chero__m,
+.cat--sda .cbar__bg .chero__m,
+.cat--sda .chero__s,
+.cat--sda .cbar__t,
+.cat--sda .cbar__bg::after,
+.cat--sda .cbar {
+  animation-duration: 1ms; animation-fill-mode: both; animation-timing-function: linear;
+  animation-timeline: scroll(root block);
+  animation-range: var(--hero-top, 0px) calc(var(--hero-top, 0px) + var(--span, 200px));
+}
+/* Banner rises at half the scroll speed: push it down by half the distance scrolled. */
+.cat--sda .chero__m { animation-name: heroDrift; }
+@keyframes heroDrift { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(50% - (env(safe-area-inset-top, 0px) + 58px) / 2), 0); } }
+/* The bar's mirror sits where the drifting banner is on screen. */
+.cat--sda .cbar__bg .chero__m { animation-name: heroMirror; }
+@keyframes heroMirror { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-50% + (env(safe-area-inset-top, 0px) + 58px) / 2), 0); } }
+/* Sharp art fades by two thirds of the way and shrinks late (ease-in), revealing the blurred copy. */
+.cat--sda .chero__s { animation-name: heroFade, heroShrink; animation-timing-function: linear, ease-in;
+  animation-timeline: scroll(root block), scroll(root block); }
+@keyframes heroFade { 0% { opacity: 1; } 66% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes heroShrink { from { transform: scale(1); } to { transform: scale(.93); } }
+/* Title and shade arrive over the last stretch. */
+.cat--sda .cbar__t { animation-name: barTitle; }
+@keyframes barTitle { 0%, 55% { opacity: 0; transform: translate3d(0, 12px, 0); } 100% { opacity: 1; transform: translate3d(0, 0, 0); } }
+.cat--sda .cbar__bg::after { animation-name: barShade; }
+@keyframes barShade { 0%, 55% { opacity: 0; } 100% { opacity: 1; } }
+.cat--sda .cbar { animation-name: barSolid; }
+@keyframes barSolid { 0%, 98% { box-shadow: 0 6px 16px -12px rgba(40,8,4,0); } 100% { box-shadow: 0 6px 16px -12px rgba(40,8,4,.45); } }
+@media (prefers-reduced-motion: reduce) {
+  .cat--sda .chero__m, .cat--sda .cbar__bg .chero__m { animation-name: none; transform: none; }
+  .cat--sda .cbar__bg .chero__m { animation-name: heroMirrorStill; }
+  .cat--sda .chero__s { animation-name: heroFade; animation-timing-function: linear; animation-timeline: scroll(root block); }
+}
+@keyframes heroMirrorStill { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(0, calc(-100% + env(safe-area-inset-top, 0px) + 58px), 0); } }
 
 /* Sub-section tabs (e.g. Pizza / Pasta) */
 /* Measured on the 402-wide Figma frame (exports are 4x) */
 .subtabs { display: flex; gap: 21.5px; padding: 15px 16px 0; border-bottom: 1px solid #dfdfdf; margin-bottom: 11px; overflow-x: auto; }
-.subtabs--plain { border-bottom: 0; margin-bottom: 22px; }
+/* No Veg/Non-Veg row under the tabs (Coffee): keep the grey line, add room before the cards. */
+.subtabs--plain { margin-bottom: 22px; }
 .subtabs__b { flex: none; min-width: 67.5px; display: flex; flex-direction: column; align-items: center; background: none; border: 0; padding: 0; color: #95949a; }
 .subtabs__ic { width: 64px; height: 48px; display: grid; place-items: center; }
 .subtabs__ic img { display: block; height: 48px; width: auto; max-width: 64px; object-fit: contain; }
-.subtabs__ic--all > svg { box-sizing: content-box; padding: 7.4px; width: 28px; height: 28px; border-radius: 50%; background: #850408; color: #fff; }
+/* All Items circle: 37px across on every category (first tuned on Coffee). */
+.subtabs__ic--all > svg { box-sizing: content-box; padding: 6.5px; width: 24px; height: 24px; border-radius: 50%; background: #850408; color: #fff; }
 .subtabs__l { position: relative; margin-top: 7px; padding-bottom: 9px; font-family: var(--font-ui); font-weight: 500; font-size: 12px; line-height: 16px; white-space: nowrap; }
 .subtabs__b[aria-pressed="true"] { color: #850408; }
 .subtabs__b[aria-pressed="true"] .subtabs__l { background: linear-gradient(to bottom, rgba(255,223,225,0), #ffdfe1) bottom / 100% 12px no-repeat; }
@@ -231,14 +408,23 @@
 /* Veg / Non-Veg filter, measured from the Figma export (167 x 33 group at 4x). */
 .vfilter { display: flex; gap: 8px; padding: 14px 15px 22px; }
 .subtabs + .vfilter { padding-top: 0; }
-.vfilter__b { display: inline-flex; align-items: center; gap: 4px; height: 33px; padding: 0 7px 0 6px; border: .5px solid #bfbec7; border-radius: 6px; font: 500 14px/1 -apple-system, "SF Pro Text", "Helvetica Neue", Roboto, Arial, sans-serif; color: #555; background: #fff; transition: background .15s, border-color .15s; }
-.vfilter__b[data-filter="veg"] { width: 62px; }
-.vfilter__b[data-filter="nonveg"] { width: 97px; }
+/* Compact pages (Pizza & Pasta): a little less air between the banner and the section tabs. */
+.cat--compact .subtabs { padding-top: 3px; }
+/* Tight tabs (Coffee): tabs closer together, less air above the icons (the icon box shrinks to the All Items circle). */
+.cat--tighttabs .subtabs { gap: 8px; padding-top: 3px; }
+.cat--tighttabs .subtabs__b { min-width: 60px; }
+/* A tab row with a two-line name (Signature / Coffee): every name gets the same two-line box,
+   centred, so the underline stays level across the row. */
+.subtabs--2l .subtabs__l { display: flex; align-items: center; justify-content: center; min-height: 39px; white-space: pre-line; text-align: center; line-height: 15px; }
+.cat--tighttabs .subtabs__ic { height: 43px; align-items: end; }
+.vfilter__b { display: inline-flex; align-items: center; gap: 4px; height: 33px; padding: 0 7px 0 6px; border: .5px solid #bfbec7; border-radius: 6px; font: 500 14px/1 -apple-system, "SF Pro Text", "Helvetica Neue", Roboto, Arial, sans-serif; color: #555; background: #fff; white-space: nowrap; flex: none; transition: background .15s, border-color .15s; }
+.vfilter__b[data-filter="veg"] { min-width: 62px; }
+.vfilter__b[data-filter="nonveg"] { min-width: 97px; }
 .vfilter .vm { border-width: 1px; border-radius: 4.5px; background: transparent; }
 .vfilter .vm--veg { width: 19px; height: 19px; margin-right: 2px; border-color: #49be6f; }
 .vfilter .vm--veg i { width: 11px; height: 11px; background: #49be6f; }
-.vfilter .vm--nonveg { width: 21px; height: 21px; border-color: #a5211f; }
-.vfilter .vm--nonveg i { width: 12px; height: 11px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M6 1.2 11 10H1z' fill='%23a5211f' stroke='%23a5211f' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.vfilter .vm--nonveg { width: 21px; height: 21px; border-color: #c0302b; }
+.vfilter .vm--nonveg i { width: 12px; height: 11px; border: 0; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M6 1.2 11 10H1z' fill='%23e8291a' stroke='%23e8291a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 /* Egg button (Sandwiches, Desserts): 17px yellow mark, a little more air around it. */
 .vfilter__b[data-filter="egg"] { gap: 7.5px; padding: 0 8.5px 0 7.5px; }
 .vfilter .vm--egg { width: 17px; height: 17px; border: 1px solid #f8bd01; }
@@ -255,18 +441,43 @@
 .menubtn-wrap { position: sticky; bottom: calc(16px + var(--safe-b)); z-index: 5; display: flex; justify-content: center; margin-top: 40px; pointer-events: none; }
 body.has-dock .menubtn-wrap { bottom: calc(var(--cartbar-h) + 26px + var(--safe-b)); }
 .menubtn {
-  pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 42px; padding: 0 16px 0 12px;
+  pointer-events: auto; display: inline-flex; align-items: center; gap: 4px; height: 36px; padding: 0 13px 0 10px;
   background: var(--blush); color: var(--maroon); border: 1.5px solid var(--maroon); border-radius: 8px;
-  font-family: var(--font-head); font-weight: 700; font-size: var(--fs-18); box-shadow: var(--press-maroon);
+  font-family: var(--font-head); font-weight: 700; font-size: 15.5px; box-shadow: var(--press-maroon);
 }
+.menubtn svg { width: 17px; height: 17px; }
 .menubtn:active { transform: translate(1px, 2px); box-shadow: 0 1px 0 0 var(--maroon-700); }
 
+/* Menu popup: a compact white card floating just above the Menu button; the button's spot turns into a round ✕. */
+.menubtn.is-open { visibility: hidden; }
+.sheet--menu .sheet__scrim { background: rgba(60,56,56,.45); }
+.sheet--menu .sheet__panel {
+  position: absolute; left: var(--mb-x, 50%); bottom: calc(var(--mb-bottom, 24px) + 36px + 10px);   /* button height + gap */
+  width: min(62vw, 244px); max-height: min(56dvh, 460px);
+  display: flex; flex-direction: column; overflow: visible;
+  padding: 0; border-radius: 12px; box-shadow: 0 10px 28px -8px rgba(29,29,31,.3);
+  transform: translateX(-50%); transform-origin: 50% 100%; animation: menu-pop .22s var(--ease-out);
+}
+.sheet--menu .sheet__grip { display: none; }
+.sheet--menu .sheet__body { overflow-y: auto; overscroll-behavior: contain; padding: 6px 0; border-radius: inherit; }
+.sheet--menu .sheet__x {
+  position: absolute; top: calc(100% + 10px); left: 50%; right: auto; transform: translateX(-50%);
+  width: 36px; height: 36px; border-radius: 50%; background: var(--blush); color: var(--maroon);
+  box-shadow: 0 4px 12px -3px rgba(29,29,31,.3), 0 0 0 1px rgba(134,26,45,.12);
+}
+.sheet--menu .sheet__x svg { width: 15px; height: 15px; stroke-width: 2.6; }
+.sheet--menu .sheet__x:active { transform: translateX(-50%) scale(.94); }
+.sheet--menu.is-leaving .sheet__panel { animation: menu-pop .16s ease-in reverse forwards; }
+@keyframes menu-pop { from { opacity: 0; transform: translateX(-50%) translateY(8px) scale(.96); } to { opacity: 1; transform: translateX(-50%); } }
 .jump { display: flex; flex-direction: column; }
-.jump__row { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 4px; border-bottom: 1px solid #f2f2f4; text-align: left; }
-.jump__row img { width: 40px; height: 40px; object-fit: contain; }
-.jump__row span { flex: 1; font-size: var(--fs-15); color: var(--ink-2); }
-.jump__row b { font-weight: 500; font-size: var(--fs-13); color: var(--mute); }
-.jump__row.is-current span { color: var(--maroon); font-weight: 600; }
+.jump__row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 38px; padding: 0 17px; text-align: left;
+  font-family: var(--font-ui); font-size: 13px; font-weight: 500; color: #2c2c2e; line-height: 1.2;
+}
+.jump__row:active { background: #f6f3f3; }
+.jump__row b { font-size: 12.5px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.jump__row.is-current { color: var(--maroon); font-weight: 700; }
+.jump__row.is-current b { font-weight: 700; font-size: 13.5px; }
 
 /* ================= Product detail ================= */
 .pd__media { position: relative; aspect-ratio: 1; background: #f3ece4; overflow: hidden; }
@@ -286,7 +497,45 @@ body.has-dock .menubtn-wrap { bottom: calc(var(--cartbar-h) + 26px + var(--safe-
 .pd__row:nth-child(odd) { background: var(--stripe); }
 .pd__row dt { color: #a0a0a6; font-weight: 600; }
 .pd__row dd { margin: 0; color: #8d8d93; font-weight: 600; }
-.pd__more { padding-bottom: 12px; }
+/* The dish page ends with its details table; leave breathing room below it. */
+.pd { padding-bottom: calc(28px + var(--safe-b)); }
+
+/* ---- Food dish page (every category except Coffee and Cold Beverages), from the cafe's reference ---- */
+/* Back button stays on screen over the photo and the top bar: see-through taupe glass, white arrow. */
+.pd--food .pd__back {
+  position: fixed; z-index: 32; top: calc(var(--safe-t) + 14px);
+  left: max(var(--gutter), calc(50% - var(--app-max) / 2 + var(--gutter)));
+  width: 36px; height: 36px; color: #fff; box-shadow: none;
+  background: rgba(120, 112, 104, .72); -webkit-backdrop-filter: blur(10px) saturate(1.1); backdrop-filter: blur(10px) saturate(1.1);
+}
+.pd--food .pd__back svg { stroke-width: 2.4; }
+/* Top bar: blurred photo with the dish name and "price · serves"; fades in as the photo leaves. */
+.pdbar {
+  position: fixed; z-index: 31; top: 0; left: 50%; transform: translateX(-50%);
+  width: min(100%, var(--app-max)); height: calc(var(--safe-t) + 64px); overflow: hidden;
+  opacity: var(--bar, 0); pointer-events: none;
+  box-shadow: 0 6px 16px -12px rgba(40, 20, 10, calc(var(--bar, 0) * .45));
+}
+/* The blurred copy runs well past the bar's edges so the blur never fades to see-through. */
+.pdbar__bg { position: absolute; inset: 0; background: #d8c3b2; }
+.pdbar__bg img { position: absolute; left: -60px; right: -60px; top: -60px; bottom: -60px; width: calc(100% + 120px); height: calc(100% + 120px); object-fit: cover; filter: blur(22px) saturate(1.2); }
+.pdbar__bg::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(60, 30, 15, .18), rgba(60, 30, 15, .08)); }
+.pdbar__txt { position: absolute; left: calc(var(--gutter) + 36px + 14px); right: var(--gutter); bottom: 9px; color: #fff; text-shadow: 0 1px 6px rgba(40, 20, 10, .3); }
+.pdbar__t { font-family: var(--font-product); font-weight: 700; font-size: 18px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pdbar__s { margin-top: 2px; font-family: var(--font-product); font-size: 13px; line-height: 1.2; opacity: .85; }
+.pdbar__s span { margin: 0 3px; }
+
+.pd--food .pd__body { padding: 20px var(--gutter) 10px; }
+.pd--food .pd__chips { gap: 7px; }
+.pd__serves { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border: 1px solid #e2e2e4; border-radius: 4px; background: #f4f4f5; color: #5f5f64; font-family: var(--font-product); font-weight: 700; font-size: 11.5px; line-height: 1; }
+.pd--food .pd__t { margin-top: 14px; font-size: 20px; line-height: 1.25; color: #1c1c1c; }
+.pd--food .pd__d { margin-top: 8px; font-size: 13.5px; line-height: 1.32; color: #7d7d82; text-align: left; hyphens: manual; }
+.pd--food .pd__buy { margin-top: 14px; min-height: 24px; }
+.pd--food .pd__p { font-size: 17px; color: #1c1c1c; }
+.pd--food .pd__facts { margin: 6px 0 0; }
+.pd--food .pd__row { grid-template-columns: 44% 1fr; padding: 13px var(--gutter); font-family: var(--font-product); font-size: 12.5px; line-height: 1.45; }
+.pd--food .pd__row dt { color: #6b6b70; font-weight: 400; }
+.pd--food .pd__row dd { color: #7d7d82; font-weight: 400; }
 
 /* ================= Search ================= */
 .search__bar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; gap: 8px; padding: calc(var(--safe-t) + 14px) var(--gutter) 14px; background: linear-gradient(180deg, #f6ccd1 0%, #f9dcdf 35%, #fcecee 70%, #fff 100%); }
@@ -304,20 +553,47 @@ body.has-dock .menubtn-wrap { bottom: calc(var(--cartbar-h) + 26px + var(--safe-
 /* Smaller veg / non-veg marks on dish images in search. */
 /* Same smaller marks on the home Hearty Breakfast row. */
 .search .pcard__veg .vm,
+.cat--smallvm .pcard__veg .vm,
 .home [aria-labelledby="sec-breakfast"] .pcard__veg .vm { width: 16px; height: 16px; border-width: 1.3px; border-radius: 3.5px; }
 .search .pcard__veg .vm--nonveg i,
+.cat--smallvm .pcard__veg .vm--nonveg i,
 .home [aria-labelledby="sec-breakfast"] .pcard__veg .vm--nonveg i { border-left-width: 4px; border-right-width: 4px; border-bottom-width: 6.5px; }
 .search__best .shead { padding: 0 var(--gutter); margin-bottom: 14px; }
 .search__cats { display: flex; gap: 8px; flex-wrap: wrap; padding: 18px var(--gutter) 0; }
 .search__count { padding: 18px var(--gutter) 14px; font-size: var(--fs-13); color: var(--mute); }
 
 /* ================= Sheets: customisation / table / note / placed ================= */
-.sheet--custom .sheet__panel { padding-top: 22px; }
-.custom__item { display: flex; gap: 16px; align-items: center; padding-bottom: 18px; margin: 0 calc(var(--gutter) * -1); padding-left: var(--gutter); padding-right: 56px; border-bottom: 1px solid #ececef; }
-.custom__item img { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; }
-.custom__name { font-family: var(--font-product); font-weight: 700; font-size: var(--fs-16); color: var(--prod-title); }
-.custom__serves { font-size: var(--fs-12); color: var(--mute); margin-top: 2px; }
-.custom__price { font-family: var(--font-product); font-weight: 700; font-size: var(--fs-16); margin-top: 4px; color: var(--prod-price); }
+/* Customisation sheet, per the add-on reference: dish header, hairline, "Add on" list. */
+.sheet--custom .sheet__panel { padding-top: 20px; border-radius: 24px 24px 0 0; font-family: var(--font-ui); }
+.sheet--custom .sheet__grip { display: none; }
+/* Close button styled like the header's round back button: white disc, thin maroon glyph. */
+.sheet--custom .sheet__x { top: 16px; width: 32px; height: 32px; background: #efeff1; color: #6b6b70; box-shadow: none; }
+.sheet--custom .sheet__x svg { width: 15px; height: 15px; stroke-width: 2.2; }
+.cz__head { display: flex; gap: 14px; align-items: center; margin: 0 calc(var(--gutter) * -1); padding: 0 56px 16px var(--gutter); border-bottom: 1px solid #ececef; }
+.cz__thumb, .cz__img { position: relative; flex: none; }
+.cz__thumb img { display: block; width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
+.cz__thumb .vm, .cz__img .vm { position: absolute; left: 2px; bottom: 2px; }
+.cz__info { min-width: 0; }
+.cz__more { display: inline-flex; align-items: center; gap: 2px; font-size: 11px; font-weight: 600; color: var(--maroon); }
+.cz__more svg { margin-top: 1px; }
+.cz__name { margin-top: 4px; font-size: 15px; font-weight: 700; color: #1f1f22; line-height: 1.25; }
+.cz__size { margin-top: 2px; font-size: 11.5px; color: #8d8d93; }
+.cz__t { margin: 14px 0 6px; font-size: 17px; font-weight: 700; color: #1f1f22; }
+.cz__list { list-style: none; margin: 0; padding: 0; }
+.cz__row { display: flex; align-items: center; gap: 14px; min-height: 66px; padding-right: 18px; }
+.cz__img { width: 50px; height: 50px; display: grid; place-items: center; }
+.cz__img img, .cz__img svg { width: 50px; height: 50px; border-radius: 8px; object-fit: contain; }
+.cz__n { flex: 1; min-width: 0; font-size: 14px; color: #2b2b2f; }
+.cz__p { font-size: 14px; font-weight: 700; color: #1f1f22; }
+/* Unpriced choices (Hot / Cold): veg mark beside the name, picture on the right. */
+.cz__row--choice { gap: 10px; }
+.cz__row--choice > .vm { position: static; }
+.cz__row--choice { min-height: 44px; }
+.cz__row--choice:has(.cz__img) { min-height: 46px; }
+.cz__row--choice .cz__img, .cz__row--choice .cz__img svg { width: 38px; height: 38px; }
+/* Second and later option groups (e.g. Milk under Temperature) sit below a grey line. */
+.cz__group + .cz__group { margin-top: 6px; border-top: 1px solid #e6e6e8; }
+.cz__group + .cz__group .cz__t { margin-top: 14px; }
 .custom__msg { text-align: center; padding: 44px 12px 40px; }
 .custom__msg h2 { font-family: var(--font-head); font-weight: 800; font-size: var(--fs-22); color: #3a3a3c; }
 .custom__msg p { margin-top: 6px; font-size: var(--fs-18); color: #4a4a4c; line-height: 1.4; max-width: 30ch; margin-inline: auto; }
@@ -438,3 +714,32 @@ body.has-dock .menubtn-wrap { bottom: calc(var(--cartbar-h) + 26px + var(--safe-
 .track .bill { margin-top: 10px; border-top: 1px solid #eee3cf; padding-top: 6px; }
 .track__actions { display: flex; flex-direction: column; align-items: center; gap: 16px; margin: 22px var(--gutter) 0; }
 .track__actions .btn { height: 54px; border-radius: 14px; }
+
+/* Search with no matching dish: cloche illustration and message. */
+.noresult { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 32px 20px 40px; }
+.noresult__img { width: min(58%, 220px); height: auto; }
+.noresult__t { margin-top: 22px; max-width: 26ch; font-size: 18px; font-weight: 700; line-height: 1.3; color: #3f3f42; overflow-wrap: anywhere; }
+.noresult__s { margin-top: 8px; max-width: 32ch; font-size: 13px; line-height: 1.4; color: #8d8d93; }
+
+/* 15 Dec 2026: no blur on scroll. The banner stays sharp while it scrolls away (no fade to the
+   blurred copy, no doubled title), and the bar fills with the same maroon as the no-banner bar
+   (Desserts) as the title arrives, instead of a smeared slice of the banner. Applies to every category banner. */
+.chero .chero__b, .cbar__bg .chero__m { display: none; }
+.chero .chero__s, .cat--sda .chero__s { opacity: 1; transform: none; animation: none; }
+.cbar__bg {
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.12) 0%, rgba(255,255,255,0) 65%),
+    linear-gradient(100deg, var(--maroon) 0%, #a52e42 45%, #c4505f 100%);
+  opacity: var(--t, 0);
+}
+.cbar__bg::after { content: none; }
+.cat--sda .cbar__bg { animation: barFill 1ms linear both; animation-timeline: scroll(root block);
+  animation-range: var(--hero-top, 0px) calc(var(--hero-top, 0px) + var(--span, 200px)); }
+@keyframes barFill { 0%, 30% { opacity: 0; } 75%, 100% { opacity: 1; } }
+.cat--plain .cbar__bg { opacity: 0; animation: none; }
+
+/* Table badge as a plain label (config.tableBadgeTap false): no hand cursor or tap flash. */
+.tbadge--label { cursor: default; -webkit-tap-highlight-color: transparent; }
+
+/* Time-of-day section wrapper (home.js swaps its contents): no box of its own. */
+.hsec-timed { display: contents; }

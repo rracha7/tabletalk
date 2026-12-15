@@ -21,7 +21,7 @@ export async function render({ params }) {
       const s = getState();
       const moved = s.restaurantId !== params.rid || s.table !== table;
       setState({ restaurantId: params.rid, table, ...(moved ? { cart: {}, note: "" } : {}) });
-      navigate(getState().session ? "/" : "/login", { replace: true });
+      navigate(getState().session || !config.loginRequired ? "/" : "/login", { replace: true });
     } catch (err) {
       node.innerHTML = String(errorState(err.message || "This QR code isn't working.", "go"));
       node.querySelector("[data-action=go]").dataset.to = `/r/${params.rid}/t/${table}`;

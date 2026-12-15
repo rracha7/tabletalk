@@ -1,6 +1,6 @@
 import { html, el } from "../lib/dom.js";
 import { productCard, sectionHead, rail, emptyState } from "../ui/components.js";
-import { searchBar } from "./home.js";
+import { searchBar, timeSlotOf, msToNextSlot } from "./home.js";
 import { getState } from "../store.js";
 import { replaceSilently } from "../router.js";
 
@@ -46,28 +46,49 @@ export function render({ menu, query, state }) {
     const veg = getState().vegMode;
     replaceSilently(`/search${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);
     if (!q.trim()) {
-      // Same "Hearty Breakfast" block as home (icon, title, subtitle, breakfast dishes).
-      const sec = menu.restaurant.sections.find((x) => x.id === "breakfast");
-      const picks = sec ? menu.items.filter((i) => i.tags?.includes(sec.tag) && (!veg || i.veg)) : [];
+      // Same time-of-day block as Home (icon, title, subtitle and that slot's dishes).
+      const base = menu.restaurant.sections.find((x) => x.id === "breakfast");
+      const sec = base && timeSlotOf(base);
+      const ok = (i) => i && (!veg || i.veg);
+      const picks = !sec ? []
+        : sec.items ? sec.items.map((id) => menu.items.find((i) => i.id === id)).filter(ok)
+        : menu.items.filter((i) => i.tags?.includes(sec.tag) && ok(i)).slice(0, 8);
       body.innerHTML = picks.length
-        ? String(html`<section class="hsec search__best" aria-labelledby="search-sec-breakfast">${sectionHead(sec.title, sec.subtitle, { id: "search-sec-breakfast", icon: sec.icon })}${rail(picks.slice(0, 8), { compact: true })}</section>`)
+        ? String(html`<section class="hsec search__best" aria-labelledby="search-sec-breakfast">${sectionHead(sec.title, sec.subtitle, { id: "search-sec-breakfast", icon: sec.icon })}${rail(picks, { compact: true })}</section>`)
         : "";
       return;
     }
     const results = searchItems(menu, q, veg);
-    const cats = menu.categories.filter((c) => norm(c.name).includes(norm(q)));
+    const cats = menu.categories.filter((c) => !c.backSoon && norm(c.name).includes(norm(q)));
     body.innerHTML = results.length || cats.length
       ? String(html`
         ${cats.length ? html`<div class="search__cats">${cats.map((c) => html`<a class="chip chip--outline" href="#/c/${c.id}"><img src="${c.icon}" alt="" width="20" height="20" />${c.name}</a>`)}</div>` : ""}
         <p class="search__count">${results.length} ${results.length === 1 ? "dish" : "dishes"} for “${q.trim()}”${veg ? " in Veg mode" : ""}</p>
         <div class="grid">${results.map((i) => productCard(i))}</div>`)
-      : String(emptyState(`No dishes match “${q.trim()}”`, veg ? "Veg mode is on, so non-veg dishes are hidden. Try turning it off or search another dish." : "Check the spelling or try a broader word like “fries” or “pizza”."));
+      : String(html`<div class="noresult">
+          <img class="noresult__img" src="assets/img/empty/no-results-cloche.png" alt="" width="240" height="237" />
+          <p class="noresult__t">Oops! We couldn’t find any dishes matching “${q.trim()}”</p>
+          ${veg ? html`<p class="noresult__s">Veg mode is on, so non-veg dishes are hidden. Try turning it off.</p>` : ""}
+        </div>`);
   };
 
   let t;
   input.addEventListener("input", () => { clearTimeout(t); t = setTimeout(paint, 120); });
   input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); input.blur(); } });
   paint();
+
+  // While the box is empty, swap the time-of-day block when its hour arrives (and on returning to the tab).
+  const timedSec = menu.restaurant.sections.find((x) => x.id === "breakfast" && x.timeSlots);
+  let slotTimer = null;
+  const reslot = () => {
+    clearTimeout(slotTimer);
+    if (!node.isConnected) return;
+    if (!input.value.trim()) paint();
+    if (timedSec) slotTimer = setTimeout(reslot, msToNextSlot(timedSec));
+  };
+  if (timedSec) slotTimer = setTimeout(reslot, msToNextSlot(timedSec));
+  const onVis = () => { if (!document.hidden && timedSec && !input.value.trim()) paint(); };
+  document.addEventListener("visibilitychange", onVis);
 
   return {
     el: node,
@@ -77,6 +98,6 @@ export function render({ menu, query, state }) {
       b.classList.toggle("is-on", on); b.setAttribute("aria-checked", String(on));
       paint();
     },
-    destroy: () => clearTimeout(t),
+    destroy: () => { clearTimeout(t); clearTimeout(slotTimer); document.removeEventListener("visibilitychange", onVis); },
   };
 }

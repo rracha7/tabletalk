@@ -1,4 +1,6 @@
 import { config } from "./config.js";
+import "./lib/no-zoom.js";
+import "./lib/no-copy.js";
 import { route, fallback, start, parse, navigate, back } from "./router.js";
 import { getState, setState, subscribe, addOne, removeOne, cartQty, cartCount } from "./store.js";
 import { loadMenu, setAuthToken } from "./services/index.js";
@@ -25,6 +27,10 @@ const app = document.getElementById("app");
   const r = p.get("r") || p.get("restaurant");
   const t = p.get("t") || p.get("table");
   if (t) {
+    // Every scan starts a fresh visit at the login page: drop any earlier sign-in on this phone,
+    // the same as "Sign out" (session, pending OTP, cart and this visit's orders).
+    // A refresh or reopen without scanning keeps the customer signed in.
+    setState({ session: null, pendingPhone: null, otpMeta: null, cart: {}, note: "", orderIds: [] });
     history.replaceState(null, "", location.pathname + `#/r/${encodeURIComponent(r || config.defaultRestaurant)}/t/${encodeURIComponent(t)}`);
   }
 })();
@@ -35,12 +41,12 @@ setAuthToken(getState().session?.token);
 // meta.menu: needs menu loaded · meta.auth: needs a signed-in customer · meta.cartbar: shows order bar
 route("/r/:rid/t/:table", entry.render, { bare: true });
 route("/scan", entry.renderScan, { bare: true });
-route("/login", authScreens.renderLogin, { table: true });
-route("/otp", authScreens.renderOtp, { table: true });
-route("/name", authScreens.renderName, { table: true, auth: true });
+route("/login", authScreens.renderLogin, { table: true, login: true });
+route("/otp", authScreens.renderOtp, { table: true, login: true });
+route("/name", authScreens.renderName, { table: true, auth: true, login: true });
 route("/", home.render, { table: true, auth: true, menu: true, cartbar: true });
 route("/c/:id", category.render, { table: true, auth: true, menu: true, cartbar: true });
-route("/i/:id", item.render, { table: true, auth: true, menu: true, cartbar: true });
+route("/i/:id", item.render, { table: true, auth: true, menu: true, cartbar: true, dish: true });
 route("/search", search.render, { table: true, auth: true, menu: true, cartbar: true });
 route("/cart", checkout.render, { table: true, auth: true, menu: true });
 route("/orders", orders.renderList, { table: true, auth: true, menu: true });
@@ -59,7 +65,9 @@ async function render({ keepScroll = false } = {}) {
 
   // Guards
   if (r.meta.table && !state.table) return navigate("/scan", { replace: true });
-  if (r.meta.auth && !state.session) return navigate(`/login?next=${encodeURIComponent(r.path)}`, { replace: true });
+  if (!config.loginRequired && r.meta.login) return navigate("/", { replace: true }); // login is switched off
+  if (!config.dishPages && r.meta.dish) return navigate("/", { replace: true }); // dish pages are switched off
+  if (r.meta.auth && config.loginRequired && !state.session) return navigate(`/login?next=${encodeURIComponent(r.path)}`, { replace: true });
 
   const prevKey = app.dataset.key;
   if (prevKey) scrollMemory.set(prevKey, window.scrollY);
@@ -168,7 +176,12 @@ document.addEventListener("click", async (e) => {
       e.preventDefault();
       const menu = await loadMenu(getState().restaurantId);
       const it = menu.byId.get(id);
-      if (it) openCustomization(it);
+      if (!it) break;
+      const sub = menu.categories.find((c) => c.id === it.categoryId)?.subcategories?.find((sc) => sc.id === it.subcategoryId);
+      // A dish's own option groups win over its own add-ons, which win over its section's.
+      const groups = it.addOnGroups
+        || (it.addOns ? [{ title: it.addOnsTitle, addOns: it.addOns }] : [{ title: sub?.addOnsTitle, addOns: sub?.addOns || [] }]);
+      openCustomization(it, groups);
       break;
     }
     case "table-menu":

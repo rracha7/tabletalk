@@ -3,15 +3,20 @@
  * through data-action attributes handled by the delegated listener in main.js.
  */
 import { html, money } from "../lib/dom.js";
-import { icons, vegMark } from "../lib/icons.js";
+import { icons, vegMark, itemMark } from "../lib/icons.js";
 import { cartQty } from "../store.js";
+import { config } from "../config.js";
 
 /** ADD button that becomes a − qty + stepper once the dish is in the order. */
 export function addControl(item, { size = "md" } = {}) {
+  // View-only menu: no ADD / stepper; an out-of-stock dish still says so.
+  if (config.viewOnly) return item.outOfStock ? html`<span class="add__oos" role="status">Out of stock</span>` : "";
   const q = cartQty(item.id);
   return html`<div class="add add--${size}" data-add-for="${item.id}" data-size="${size}">${addInner(item, q)}</div>`;
 }
 export function addInner(item, q) {
+  // Out-of-stock dishes can't be added: show a disabled label in place of ADD.
+  if (item.outOfStock && !q) return html`<span class="add__oos" role="status">Out of stock</span>`;
   if (!q) {
     return html`<button class="add__btn" data-action="cart-add" data-id="${item.id}" aria-label="Add ${item.name} to order">ADD ${icons.plus(11)}</button>`;
   }
@@ -29,31 +34,34 @@ const badgeClass = (b) => (b === "Bestseller" ? "ribbon--best shine" : "ribbon--
  * square photo with ribbon + veg mark, Serves chip, (optional) Customization chip,
  * title, one-line description, price.
  */
+// Opens the dish page when dish pages are on; otherwise the same block, not a link.
+const dishLink = (cls, item, inner, attrs = "") => config.dishPages
+  ? html`<a class="${cls}" href="#/i/${item.id}" ${attrs}>${inner}</a>`
+  : html`<div class="${cls}">${inner}</div>`;
+
 export function productCard(item, { customization = false, lazy = true, badge = true, compact = false } = {}) {
-  return html`<article class="pcard${compact ? " pcard--compact" : ""}" data-item="${item.id}">
+  return html`<article class="pcard${compact ? " pcard--compact" : ""}${item.outOfStock ? " pcard--oos" : ""}" data-item="${item.id}">
     <div class="pcard__media">
-      <a class="pcard__link" href="#/i/${item.id}" aria-label="${item.name}, ${money(item.price)}">
-        <img class="pcard__img ${item.imageFit === "contain" ? "is-contain" : ""}" src="${item.image}" alt="" width="300" height="300" ${lazy ? html`loading="lazy" decoding="async"` : ""} />
-      </a>
-      ${badge && item.badge ? html`<span class="ribbon ${badgeClass(item.badge)}">${item.badge.replace(/'/g, "’")}</span>` : ""}
-      <span class="pcard__veg">${vegMark(item.veg, "sm")}</span>
+      ${dishLink("pcard__link", item, html`<img class="pcard__img ${item.imageFit === "contain" ? "is-contain" : ""}" src="${item.image}" alt="" width="300" height="300" ${lazy ? html`loading="lazy" decoding="async"` : ""} />`,
+        html`aria-label="${item.name}, ${money(item.price)}${item.outOfStock ? ", out of stock" : ""}"`)}
+      ${badge && item.badge && !item.outOfStock ? html`<span class="ribbon ${badgeClass(item.badge)}">${item.badge.replace(/'/g, "’")}</span>` : ""}
+      <span class="pcard__veg">${itemMark(item, "sm")}</span>
+      ${item.outOfStock ? html`<span class="ribbon ribbon--soon">Back soon</span>` : ""}
     </div>
     ${compact
       // Compact (3-up rails): name, serving size and price only.
-      ? html`<a class="pcard__body" href="#/i/${item.id}" tabindex="-1">
+      ? dishLink("pcard__body", item, html`
       <h3 class="pcard__title">${item.name}</h3>
       <p class="pcard__serves">Serves ${item.serves}</p>
-      <p class="pcard__price">${money(item.price)}</p>
-    </a>`
+      <p class="pcard__price">${money(item.price)}</p>`, html`tabindex="-1"`)
       : html`<div class="pcard__chips">
       <span class="chip chip--grey">Serves ${item.serves}</span>
-      ${customization ? html`<button class="chip chip--custom" data-action="open-custom" data-id="${item.id}" aria-haspopup="dialog">Customisation</button>` : ""}
+      ${(customization || item.customisable) && !item.outOfStock ? html`<button class="chip chip--custom" data-action="open-custom" data-id="${item.id}" aria-haspopup="dialog">Customisation</button>` : ""}
     </div>
-    <a class="pcard__body" href="#/i/${item.id}" tabindex="-1">
+    ${dishLink("pcard__body", item, html`
       <h3 class="pcard__title">${item.name}</h3>
-      <p class="pcard__desc">${item.description}</p>
-      <p class="pcard__price">${money(item.price)}</p>
-    </a>`}
+      ${item.description ? html`<p class="pcard__desc">${item.description}</p>` : ""}
+      <p class="pcard__price">${money(item.price)}</p>`, html`tabindex="-1"`)}`}
   </article>`;
 }
 

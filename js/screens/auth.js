@@ -11,7 +11,7 @@ function layout(inner, { float = false } = {}) {
         <source src="assets/video/login-bg-v2.mp4" type="video/mp4" />
       </video>
       <div class="auth__brand" role="img" aria-label="Powered by TableTalk">
-        <svg class="auth__spark" viewBox="0 0 100 100" aria-hidden="true"><path d="M0 0C25 29 75 29 100 0C71 25 71 75 100 100C75 71 25 71 0 100C29 75 29 25 0 0Z" fill="currentColor"/></svg>
+        <span class="auth__spark" aria-hidden="true"></span>
         <span class="auth__powered">Powered by</span>
         <span class="auth__word auth__word--shine">tabletalk</span>
       </div>

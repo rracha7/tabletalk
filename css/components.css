@@ -54,6 +54,8 @@
 .vm--xs { width: 13px; height: 13px; border: 1.2px solid; border-radius: 3px; vertical-align: -1px; }
 .vm--veg { border-color: var(--veg); }
 .vm--nonveg { border-color: var(--nonveg); }
+.vm--egg { border-color: #f8bd01; }
+.vm--egg i { width: 58%; height: 52%; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M6 1.2 11 10H1z' fill='%23f8bd01' stroke='%23f8bd01' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 .vm i { display: block; }
 .vm--veg i { width: 60%; height: 60%; border-radius: 50%; background: var(--veg); }
 .vm--nonveg i { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-bottom: 8px solid var(--nonveg); border-radius: 2px; }
@@ -97,6 +99,14 @@
 .pcard__body { display: block; margin-top: 7px; }
 .pcard__title { font-family: var(--font-product); font-weight: 700; font-size: var(--fs-15); line-height: 1.25; color: var(--prod-title); letter-spacing: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .pcard__desc { margin-top: 4px; font-family: var(--font-product); font-size: var(--fs-12); line-height: 1.35; color: var(--prod-desc); font-weight: 400; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Out-of-stock dish: photo dimmed under a dark wash, a grey "Back soon" tag where the ribbon sits,
+   veg mark kept at full strength, text greyed. */
+.pcard--oos .pcard__media::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.45); pointer-events: none; }
+.pcard--oos .pcard__veg { z-index: 1; }
+.pcard--oos .pcard__title, .pcard--oos .pcard__price { color: #9a948d; }
+.pcard--oos .pcard__desc { color: #bdb7b0; }
+.ribbon--soon { background: #e6e6e6; color: #9b9ba0; padding: 0 10px 0 12px; }
+.add__oos { display: inline-flex; align-items: center; height: 40px; padding: 0 14px; border-radius: 10px; background: #eee9e3; color: #7a736c; font-weight: 700; font-size: 14px; }
 .pcard__price { margin-top: 6px; font-family: var(--font-product); font-weight: 700; font-size: var(--fs-15); color: var(--prod-price); }
 
 /* ADD / stepper */
@@ -292,7 +302,8 @@ body.has-dock .app { padding-bottom: calc(var(--cartbar-h) + 24px + var(--safe-b
 
 /* Powered by TableTalk footer */
 .powered { position: relative; margin-top: 36px; line-height: 0; }
-.powered img { width: 100%; height: auto; aspect-ratio: 900 / 524; object-fit: cover; }
+/* Shorter than the source art (900×524): the bottom ~64px of table is cropped away; the curved top edge stays. */
+.powered img { width: 100%; height: auto; aspect-ratio: 900 / 460; object-fit: cover; object-position: 50% 0; }
 
 /* Card chips sit on one line, as in the Figma grid */
 .pcard__chips { flex-wrap: nowrap; gap: 5px; overflow: hidden; }
@@ -302,3 +313,12 @@ body.has-dock .app { padding-bottom: calc(var(--cartbar-h) + 24px + var(--safe-b
 .pcard__chips .chip--custom { padding: 0 8px; border-radius: 4.5px; font-size: 9px; }
 .sbar__in:focus-visible { outline: none; }
 .sbar:focus-within { border-color: rgba(29,29,31,.12); box-shadow: 0 0 0 3px rgba(134,26,45,.08); }
+
+/* Non-veg mark on food photos (dish cards and the add-ons sheet thumbnails): red border with a
+   bright, rounded red triangle, matching the cafe's reference mark. Size is unchanged. */
+/* Also used on the dish page, next to the Serves chip. */
+.pcard__veg .vm--nonveg, .cz__thumb .vm--nonveg, .cz__img .vm--nonveg, .pd__chips .vm--nonveg { border-color: #c0302b; }
+.pcard__veg .vm--nonveg i, .cz__thumb .vm--nonveg i, .cz__img .vm--nonveg i, .pd__chips .vm--nonveg i {
+  width: 60%; height: 54%; border: 0; border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 11'%3E%3Cpath d='M6 1.2 11 10H1z' fill='%23e8291a' stroke='%23e8291a' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
